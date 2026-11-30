@@ -238,6 +238,12 @@
       .filter((part) => part[1]).map(([title, body]) => ({title, body}));
   }
 
+  function storyCredit(item) {
+    return item.attribution || (item.contributor
+      ? '本局' + seatNames[item.contributorSeat || 'S'] + '家为' + item.contributor + '。'
+      : '');
+  }
+
   function drawEndgame(board, endgame) {
     const table = drawTable(board);
     table.classList.add('endgame-table');
@@ -272,9 +278,10 @@
   function drawStoryPage(item) {
     const session = byId(item.session);
     const board = session && boardsOf(session).find((record) => record.number === item.board);
+    const background = [item.date || session?.date, board && '第' + board.number + '副'].filter(Boolean).join('·');
     const header = el('div', { class: 'detail-heading' },
       el('a', { class: 'back-link', href: '#category/' + categoryKeys[item.category] }, '← ' + categories[item.category]),
-      p(item.description || item.date || '', 'label'), el('h1', {}, item.title));
+      background ? p('牌例背景 · ' + background, 'label') : null, el('h1', {}, item.title));
     const content = el('div', { class: 'story-content' });
     const steps = item.auction || [];
     const introduction = el('div', { class: 'story-intro' },
@@ -291,7 +298,7 @@
     if (!steps.length || !board) {
       content.append(board ? drawTable(board) : el('div'), introduction);
     } else {
-      const viewSeat = item.viewSeat || item.contributorSeat || 'S';
+      const viewSeat = item.viewSeat;
       let step = 0;
       let full = false;
       const tableHost = el('div');
@@ -334,8 +341,7 @@
           el('div', { class: 'actions replay-options' }, reveal, restart))), introduction);
       update();
     }
-    const credit = item.contributor ? '本局' + seatNames[item.contributorSeat || 'S'] + '家为' + item.contributor + '。' : item.attribution;
-    content.append(p(credit || '本局贡献者待补充。', 'story-attribution'));
+    content.append(p(storyCredit(item), 'story-attribution'));
     $('detail-page').replaceChildren(header, content);
   }
 
@@ -551,8 +557,10 @@
     for (const id of ['category', 'story-session', 'story-board', 'story-auction', 'story-custom']) {
       $(id + '-field').hidden = !isStory;
     }
-    $('description-label').textContent = isStory ? '背景或给读者的问题（可选）' : '简介（可选）';
-    controls.contributor.required = isStory;
+    $('description-field').hidden = isStory;
+    controls.description.disabled = isStory;
+    controls.attribution.disabled = controls.viewSeat.disabled = !isStory;
+    controls.attribution.required = controls.viewSeat.required = isStory;
     controls.session.replaceChildren(el('option', { value: '' }, '不关联'),
       ...ofType('session').map((item) => el('option', { value: item.id }, item.title)));
     controls.session.value = existing?.session && byId(existing.session) ? existing.session : '';
@@ -571,9 +579,8 @@
     }
     if (item?.auction) controls.auction.value = item.auction.join(' ');
     controls.lead.value = item?.lead || '';
-    controls.contributor.value = item?.contributor || '';
-    controls.contributorSeat.value = item?.contributorSeat || 'S';
     controls.viewSeat.value = item?.viewSeat || '';
+    controls.attribution.value = item ? storyCredit(item) : '';
     controls.auctionTitle.value = item?.auctionTitle || '叫牌进程';
     controls.auctionNotes.value = Object.entries(item?.auctionNotes || {}).map(([step, text])=>step + ' | ' + text).join('\n');
     $('section-editors').replaceChildren();
@@ -677,14 +684,17 @@
       const type = previous?.type || controls.type.value;
       const item = { ...previous, id: editId || newId(), type,
         title: type === 'photo' ? previous?.title || '' : controls.title.value.trim(),
-        date: controls.date.value, description: controls.description.value.trim() };
+        date: controls.date.value, description: type === 'story' ? '' : controls.description.value.trim() };
       if (type !== 'photo' && !item.title) throw new Error('请填写标题。');
       if (type === 'story') {
         Object.assign(item, { category: controls.category.value, session: controls.session.value,
-          board: controls.board.value, lead: controls.lead.value.trim(), contributor:controls.contributor.value.trim(),
-          contributorSeat:controls.contributorSeat.value, viewSeat:controls.viewSeat.value,
+          board: controls.board.value, lead: controls.lead.value.trim(), attribution:controls.attribution.value.trim(),
+          viewSeat:controls.viewSeat.value,
           auctionTitle:controls.auctionTitle.value.trim() });
-        if (!item.contributor) throw new Error('请填写本局署名。');
+        if (!item.attribution) throw new Error('请填写本局署名。');
+        if (!item.viewSeat) throw new Error('请选择复盘视角。');
+        delete item.contributor;
+        delete item.contributorSeat;
         item.sections = [...$('section-editors').children].map(card=>({title:card.querySelector('.section-title').value.trim(),body:card.querySelector('.section-body').value.trim()})).filter(part=>part.title || part.body);
         item.auctionNotes = {};
         for (const line of controls.auctionNotes.value.split('\n').filter(line=>line.trim())) {

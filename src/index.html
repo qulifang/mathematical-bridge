@@ -66,9 +66,8 @@
         <div class="fields">
           <label class="span">牌桌上方引导语<input name="lead" maxlength="200" placeholder="例如：只数到5个赢墩的3NT，是否还有一线生机？"></label>
           <label>叫牌面板标题<input name="auctionTitle" maxlength="100" placeholder="叫牌进程"></label>
-          <label>署名方位<select name="contributorSeat"><option value="S">南家</option><option value="N">北家</option><option value="E">东家</option><option value="W">西家</option></select></label>
-          <label>单手视角<select name="viewSeat"><option value="">跟随署名方位</option><option value="N">北家</option><option value="E">东家</option><option value="S">南家</option><option value="W">西家</option></select></label>
-          <label class="span">本局署名<input name="contributor" maxlength="100" placeholder="例如：桔子"></label>
+          <label>复盘视角<select name="viewSeat"><option value="">选择起始展示的手牌</option><option value="N">北家</option><option value="E">东家</option><option value="S">南家</option><option value="W">西家</option></select></label>
+          <label class="span">本局署名<input name="attribution" maxlength="100" placeholder="例如：本局南家为张三，北家为李四。"></label>
           <label class="span">叫品提示（可选，每行一条）<textarea name="auctionNotes" rows="2" placeholder="7 | 逼局"></textarea><small>从第一个叫品起计数，Pass 也计入。左侧填序号，右侧填解释。</small></label>
         </div>
         <div id="section-editors"></div>
@@ -84,7 +83,7 @@
           </div>
         </details>
       </div>
-<label class="span"><span id="description-label">简介（可选）</span><textarea name="description" rows="3" maxlength="12000"></textarea></label>
+      <label id="description-field" class="span">简介（可选）<textarea name="description" rows="3" maxlength="12000"></textarea></label>
     </div>
     <div class="actions"><button class="button solid" type="submit">保存条目</button><button class="button quiet" id="edit-reset" type="button">新建条目</button></div>
   </form>

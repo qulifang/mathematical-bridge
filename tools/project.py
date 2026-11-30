@@ -151,8 +151,7 @@ def normalize_entries(entries, upload=False):
             view_seat = text_field(item, "viewSeat", 1)
             if view_seat not in {"", "N", "E", "S", "W"}:
                 raise ValueError("单手视角方位不正确。")
-            if view_seat:
-                record["viewSeat"] = view_seat
+            record["viewSeat"] = view_seat or record["contributorSeat"] or "S"
             sections = item.get("sections")
             if sections is not None:
                 if not isinstance(sections, list) or len(sections) > 30 or any(not isinstance(part, dict) for part in sections):
